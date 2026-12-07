@@ -1,0 +1,31 @@
+# Datasets
+source/data_tiny/
+
+# Experiment output
+results/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Spark
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Logs
+*.log
+nohup.out
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
