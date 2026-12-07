@@ -123,22 +123,6 @@ class Validation:
             lhs_idx, _subset, x_hash = key
             return portable_hash((lhs_idx, x_hash))
 
-        # Skew-resistant distinct count per (lhs_idx, subset, x_hash).
-        # Previously all projection hashes of one X-group were merged into a
-        # single Python set in ONE reducer task. When an X-group is huge
-        # (e.g. empty LHS -> whole table), that one task became the straggler
-        # and adding nodes did not reduce runtime.
-        #
-        # Stage 1: deduplicate on the FULL key (group_key, projection_hash).
-        #          Default hash partitioning spreads even a giant X-group's
-        #          projections over all shuffle partitions.
-        # Stage 2: count the distinct pairs per group_key. reduceByKey combines
-        #          map-side, so each task ships only one small integer per key.
-        #          _xgroup_partition keeps all subsets of the same
-        #          (lhs_idx, x_hash) in the same partition, as check_partition
-        #          requires.
-        # The resulting counts are identical to the old set-size counts, so the
-        # verdicts and the discovered MVDs are unchanged.
         distinct_pairs = (emitted
                           .map(lambda pair: (pair, None))
                           .reduceByKey(lambda a, _b: a,
